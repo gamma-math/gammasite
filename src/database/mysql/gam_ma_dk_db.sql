@@ -554,3 +554,66 @@ ALTER TABLE `PaymentSubscriptions`
 ALTER TABLE `RolePermissions`
   ADD CONSTRAINT `FK_RolePermissions_AspNetRoles_RoleId` FOREIGN KEY (`RoleId`) REFERENCES `AspNetRoles` (`Id`) ON DELETE CASCADE,
   ADD CONSTRAINT `FK_RolePermissions_Permissions_PermissionId` FOREIGN KEY (`PermissionId`) REFERENCES `Permissions` (`Id`) ON DELETE CASCADE;
+
+-- --------------------------------------------------------
+-- BEGIN Guess Who 2026 (temporary feature: feature/guesswho2026)
+-- Game tables are independent of the existing site tables.
+-- Initial question data: src/database/seeds/mysql/guesswho/00_seed_all.sql
+-- Cleanup after export and disabling the game: answers, questions, teams.
+-- --------------------------------------------------------
+
+CREATE TABLE `gw2026_teams` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `team_name` VARCHAR(120) NOT NULL,
+    `team_code` VARCHAR(128) COLLATE utf8mb4_bin NOT NULL,
+    `is_admin` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `help_count` INT UNSIGNED NOT NULL DEFAULT 0,
+    `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    `first_login_at` DATETIME(6) NULL DEFAULT NULL,
+    `door_unlocked_at` DATETIME(6) NULL DEFAULT NULL,
+    `finished_at` DATETIME(6) NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `gw2026_questions` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `question_key` VARCHAR(32) NOT NULL,
+    `question_text` VARCHAR(160) NOT NULL,
+    `correct_answer` VARCHAR(255) NOT NULL,
+    `sort_order` TINYINT UNSIGNED NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `gw2026_answers` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `team_id` BIGINT UNSIGNED NOT NULL,
+    `question_id` INT UNSIGNED NOT NULL,
+    `submitted_answer` VARCHAR(255) NOT NULL,
+    `is_correct` TINYINT UNSIGNED NOT NULL,
+    `submitted_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    `request_id` CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Guess Who indexes and constraints follow the table definitions so the
+-- schema deployment tool can create all tables before adding relations.
+ALTER TABLE `gw2026_teams`
+  ADD UNIQUE KEY `uq_gw2026_team_name` (`team_name`),
+  ADD CONSTRAINT `ck_gw2026_team_admin` CHECK (`is_admin` IN (0, 1));
+
+ALTER TABLE `gw2026_questions`
+  ADD UNIQUE KEY `uq_gw2026_question_key` (`question_key`);
+
+ALTER TABLE `gw2026_answers`
+  ADD UNIQUE KEY `uq_gw2026_answer_request` (`team_id`, `request_id`),
+  ADD KEY `ix_gw2026_answer_progress` (`team_id`, `question_id`, `is_correct`, `submitted_at`),
+  ADD KEY `ix_gw2026_answer_question` (`question_id`),
+  ADD CONSTRAINT `fk_gw2026_answer_team`
+    FOREIGN KEY (`team_id`) REFERENCES `gw2026_teams` (`id`)
+    ON DELETE RESTRICT ON UPDATE RESTRICT,
+  ADD CONSTRAINT `fk_gw2026_answer_question`
+    FOREIGN KEY (`question_id`) REFERENCES `gw2026_questions` (`id`)
+    ON DELETE RESTRICT ON UPDATE RESTRICT,
+  ADD CONSTRAINT `ck_gw2026_answer_correct` CHECK (`is_correct` IN (0, 1));
+
+-- END Guess Who 2026

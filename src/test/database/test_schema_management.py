@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class SchemaReaderTests(unittest.TestCase):
     def test_repository_mysql_schema_is_readable(self) -> None:
         schema = read_schema_file(ROOT / "src/database/mysql/gam_ma_dk_db.sql", "mysql")
-        self.assertEqual(19, len(schema.tables))
+        self.assertEqual(22, len(schema.tables))
         self.assertEqual(1, len(schema.views))
         self.assertIn("AspNetUsers", schema.tables)
         self.assertTrue(schema.tables["AspNetUsers"].columns["Id"].auto_increment is False)
