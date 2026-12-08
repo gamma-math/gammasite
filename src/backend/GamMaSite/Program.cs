@@ -22,6 +22,7 @@ using GamMaSite.Configuration;
 using GamMaSite.Data;
 using GamMaSite.Models;
 using GamMaSite.Services;
+using GamMaSite.Features.GuessWho2026;
 
 
 LocalEnvironment.Load();
@@ -51,6 +52,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     )
 );
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+builder.Services.AddGuessWho2026(builder.Configuration);
 
 // Add HSTS
 builder.Services.AddHsts(

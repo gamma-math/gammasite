@@ -57,6 +57,7 @@ import { Link } from "../routes/navigation.jsx";
 import { setMobileMenuCollapsed } from "../utils/mobileMenu.js";
 import { meApi } from "../services/api.js";
 import { AccessContext, adminPermissionForPath, canAccessAdmin, firstAdminPath, hasAnyPermission, hasPermission, permissions } from "../utils/access.js";
+import GuessWhoApp from "../features/guesswho2026/GuessWhoApp.jsx";
 import "../styles/app.css";
 
 /**
@@ -605,4 +606,21 @@ function Footer({ onContact }) {
   );
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+// Select the game layout without changing the existing site's page composition.
+const guessWhoPath = "/entertainment/guesswho2026";
+const applicationRoot = createRoot(document.getElementById("root"));
+let showingGuessWho = null;
+function selectApplication() {
+  const path = window.location.pathname.toLowerCase();
+  const isGame = path === guessWhoPath || path.startsWith(`${guessWhoPath}/`);
+  if (showingGuessWho === isGame) return;
+  showingGuessWho = isGame;
+  if (isGame) {
+    applicationRoot.render(<GuessWhoApp />);
+  } else {
+    applicationRoot.render(<App />);
+  }
+}
+window.addEventListener("gammasite:navigate", selectApplication);
+window.addEventListener("popstate", selectApplication);
+selectApplication();
